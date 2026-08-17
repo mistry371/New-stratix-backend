@@ -11,7 +11,43 @@ import Career from './models/Career.js';
 import SEO from './models/SEO.js';
 import Setting from './models/Setting.js';
 
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const allServicesPath = path.resolve(__dirname, '../../all_services.json');
+const rawServicesData = fs.readFileSync(allServicesPath, 'utf8');
+const servicesData = JSON.parse(rawServicesData);
+
+const services = servicesData.map((s, idx) => ({
+  title: s.title,
+  slug: s.slug || s.id,
+  category: s.category || 'Technology',
+  tagline: s.tagline || '',
+  desc: s.heroDescription || s.desc || '',
+  accentColor: s.accentColor || '#1F7A63',
+  overview: s.overview || {},
+  challenges: s.challenges || [],
+  solution: s.solution || {},
+  benefits: s.benefits || [],
+  methodology: s.methodology || [],
+  technologies: s.technologies || [],
+  portfolio: s.portfolio || [],
+  industries: s.industries || [],
+  whyUs: s.whyUs || [],
+  engagement: s.engagement || [],
+  testimonials: s.testimonials || [],
+  faqs: s.faqs || [],
+  related: s.related || [],
+  isPublished: true,
+  order: idx + 1,
+  isFeatured: idx < 5
+}));
 
 const services = [
   {
@@ -1707,11 +1743,10 @@ async function seed() {
     await SEO.deleteMany({});
     await Setting.deleteMany({});
 
-    const adminPassword = await bcrypt.hash('Admin@1019', 10);
     await Admin.create({
       name: 'Admin',
       email: 'mistryjenish1003@gmail.com',
-      password: adminPassword,
+      password: 'Admin@1019',
       role: 'admin'
     });
     console.log('Admin created.');

@@ -30,6 +30,7 @@ import uploadRoutes from './routes/uploads.js';
 import socialRoutes from './routes/social.js';
 
 const app = express();
+app.set('trust proxy', 1);
 
 // ── Security Headers ───────────────────────────────────────────
 app.use(helmet({
@@ -38,7 +39,22 @@ app.use(helmet({
 
 // ── CORS ────────────────────────────────────────────────────────
 app.use(cors({
-  origin: [config.clientUrl, config.adminUrl],
+  origin: function (origin, callback) {
+    const allowedOrigins = [
+      config.clientUrl, 
+      config.adminUrl,
+      'http://localhost:5173',
+      'http://localhost:5174',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:5174'
+    ];
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      return callback(null, true); // For development, allow all. Change in production.
+    }
+    return callback(null, true);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],

@@ -32,9 +32,10 @@ const config = {
     from: process.env.EMAIL_FROM || 'noreply@stratixalliance.com',
   },
 
-  openai: {
-    apiKey: process.env.OPENAI_API_KEY,
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  ai: {
+    apiKey: process.env.AI_API_KEY || process.env.OPENAI_API_KEY,
+    baseURL: process.env.AI_BASE_URL,
+    model: process.env.AI_MODEL || process.env.OPENAI_MODEL || 'gemini-1.5-flash',
   },
 
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
